@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Superlogical Rex 调研（对照 Herdr）</title>
+  <meta name="description" content="Rex 与 Herdr 的定位、概念、能力与快捷键对照，以及当前设备落地思路。">
+  <meta property="og:title" content="Superlogical Rex 调研（对照 Herdr）">
+  <meta property="og:description" content="Rex 与 Herdr 的定位、概念、能力与快捷键对照，以及当前设备落地思路。">
+  <link rel="stylesheet" href="../../assets/share.css">
+  <script src="../../assets/share.js" defer></script>
+</head>
+<body>
+  <main class="page">
+    <header class="meta">
+      <h1>Superlogical Rex 调研（对照 Herdr）</h1>
+      <p><time datetime="2026-12-07">2026-12-07</time> </p>
+      <p class="lede">Rex 与 Herdr 的定位、概念、能力与快捷键对照，以及当前设备落地思路。</p>
+    </header>
+
+    <h1>Superlogical Rex 调研（对照 Herdr）</h1>
+<ul>
+<li>官网: <a href="https://www.superlogical.com/rex">https://www.superlogical.com/rex</a></li>
+<li>文档: <a href="https://www.superlogical.com/rex/docs">https://www.superlogical.com/rex/docs</a></li>
+<li>参照对象: <a href="https://herdr.dev/">Herdr</a>（Omarchy 上长期使用，熟悉其 Workspace / Tab / Pane 与快捷键）</li>
+<li>开发团队: Superlogical（Mitchell Hashimoto 等创办，底层基于 Ghostty 的 <code>libghostty</code>）</li>
+<li>更新日期: 2026-12-07（覆盖原 2026-11-28 / 2026-12-06 笔记）</li>
+<li>当前状态: Mac Mini 已装 Rex、手机已装 Rex iOS App；Linux Server 可用，Linux GUI 客户端仍需 Discord 内测（官网留邮箱分批发邀请，无公开 <code>discord.gg</code>）</li>
+</ul>
+<hr>
+<h2>1. 核心定位与一句话结论</h2>
+<ul>
+<li><strong>Rex</strong> 是原生终端模拟器 + C/S 终端复用器（<em>&quot;The multiplexer for all work&quot;</em>），底层用 <code>libghostty</code> 做原生渲染，服务端持久化托管会话，客户端涵盖 macOS、iOS（iPhone/iPad）等。</li>
+<li><strong>相对 Herdr 的核心优势</strong>：<strong>原生移动端（iOS）与 PC / Linux Server 的一体化联动</strong>。同一套后台会话可在桌面与手机间直接打通、原生渲染分屏并随时接管，这是当前在 Omarchy 上用 Herdr TUI 时缺失的体验。</li>
+</ul>
+<h3>1.1 核心竞争优势对照（互相做不到什么）</h3>
+<table>
+<thead>
+<tr>
+<th>方向</th>
+<th>优势点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Rex 有、Herdr TUI 做不到</strong></td>
+<td>① <strong>原生 iOS</strong>：手机直接接管同一套 Session（看进度、回确认、打命令）<br>② <strong>真跨端 Handoff</strong>：手机 ↔ Mac 交接管当前 pane，不是另开 SSH<br>③ <strong>内置 Tailscale</strong>：Server 可直接进 tailnet<br>④ <strong>Agent 能动手</strong>：<code>rex skill</code> 可主动分屏、抓屏、编排，不只是显示状态</td>
+</tr>
+<tr>
+<td><strong>Herdr 有、Rex 相对弱</strong></td>
+<td>① <strong>Linux 本机成熟度</strong>：Omarchy 上 Herdr TUI 已用顺；Rex Linux Client 仍在 Discord 内测<br>② <strong>Workspace 四态监控</strong>：Working / Blocked / Done / Idle 一眼扫多 Agent<br>③ <strong>prefix 肌肉记忆</strong>：<code>Ctrl+Space</code> 更熟；Rex 默认偏 Mac 单组合键（虽可 Lua 复刻）</td>
+</tr>
+</tbody>
+</table>
+<p><strong>一句话护城河</strong></p>
+<ul>
+<li><strong>Rex</strong>：跨端（尤其手机）+ 统一 C/S 会话</li>
+<li><strong>Herdr</strong>：本机 Linux 工作流 + 多 Agent 状态看板</li>
+</ul>
+<p><strong>对当前设备的含义</strong>：Mac Mini + 手机场景，Rex 优势更实；Omarchy 日常敲终端场景，Herdr 仍更顺，直到 Linux Client 公开。</p>
+<p><strong>术语澄清（避免和关闭退出混淆）</strong></p>
+<ul>
+<li><strong>分屏</strong>：主要指 Tab 内的 <strong>split pane</strong>（左右/上下切开），不是 new tab。层级是 <code>Session → Tab → Pane</code>。</li>
+<li><strong>Handoff</strong>：把当前 pane 的操作权在手机和 Mac 之间移交；背后 Session 仍在 <code>rex server</code> 上跑。关 App / 断线 ≈ detach，不等于杀会话。</li>
+</ul>
+<hr>
+<h2>2. 核心概念对照：Rex vs Herdr</h2>
+<p>两者都采用「后台常驻服务 + 三层组织结构」，从 Herdr 切到 Rex 的心智映射很直接：</p>
+<table>
+<thead>
+<tr>
+<th>层级</th>
+<th>Rex 术语（文档 / CLI）</th>
+<th>Herdr 术语</th>
+<th>对应关系与核心差异</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>托管层</td>
+<td><strong>Server / Host</strong></td>
+<td>Daemon / Core</td>
+<td>都是后台常驻进程，关窗口/断网不中断终端与 Agent。Rex 天然面向多 Host 远程连接（SSH / 内置 Tailscale）。</td>
+</tr>
+<tr>
+<td>第一层</td>
+<td><strong>Session</strong></td>
+<td><strong>Workspace</strong></td>
+<td><strong>最核心差异点</strong>（见下文细拆）：同为顶层工作流容器，但 Herdr 偏「项目 + Agent 状态聚合」，Rex 偏「跨端持久化会话」。</td>
+</tr>
+<tr>
+<td>第二层</td>
+<td><strong>Tab</strong>（也称 Window）</td>
+<td><strong>Tab</strong></td>
+<td>基本等价：容器内的独立布局页，用于隔离不同子任务（Agent、日志、Dev Server 等）。</td>
+</tr>
+<tr>
+<td>第三层</td>
+<td><strong>Pane</strong>（底层称 Block）</td>
+<td><strong>Pane</strong></td>
+<td>基本等价：Tab 内的分屏终端实例。Rex 用 <code>Block</code> 预留了未来非终端原生块的扩展空间，目前表现为普通终端 Pane。</td>
+</tr>
+</tbody>
+</table>
+<h3>2.1 重点拆解：Rex <code>Session</code> vs Herdr <code>Workspace</code></h3>
+<p>日常使用中可以把 <strong>Rex Session ≈ Herdr Workspace</strong>（一个项目或一组相关任务开一个），但在设计重心上有三点区别：</p>
+<ol>
+<li><strong>视角不同（跨端会话 vs 项目工作区）</strong>
+<ul>
+<li><strong>Herdr Workspace</strong>：设计成 1:1 映射一个代码仓库或任务，侧边栏核心卖点是<strong>向上聚合 Agent 状态</strong>（Working 黄 / Blocked 红 / Done 青 / Idle 绿），一眼看出哪个项目需要人工介入。</li>
+<li><strong>Rex Session</strong>：继承 tmux <code>session</code> + 原生 C/S 架构，归属于某台具体 <strong>Server（Host）</strong>，拥有不可变 ID 与自定义 Label，核心围绕<strong>多客户端同时挂载与设备漫游（Handoff）</strong>设计。</li>
+</ul>
+</li>
+<li><strong>生命周期与空会话行为</strong>
+<ul>
+<li>两者在客户端退出后都会保持后台存活。</li>
+<li>Rex 允许精细配置（如关闭最后一个 Tab 时是销毁 Session 还是保留空 Session），并且每个 Session/Window/Block 都有稳定 ID，方便 CLI（<code>rex</code>）和 Agent 脚本精准寻址。</li>
+</ul>
+</li>
+<li><strong>跨机器组织方式</strong>
+<ul>
+<li>在 Rex 客户端侧边栏里，常见层级是 <strong>Host（不同 PC/Server） → Session → Tab</strong>；而在 Omarchy 的 Herdr TUI 里，默认更偏向本机单实例下的多 Workspace 列表（远端需额外 <code>herdr --remote</code> 连接）。</li>
+</ul>
+</li>
+</ol>
+<hr>
+<h2>3. 核心能力对比（Rex vs Herdr）</h2>
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>Rex</th>
+<th>Herdr（以 Omarchy TUI 体验为主）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>客户端形态</strong></td>
+<td>原生 GUI 终端（<code>libghostty</code> GPU 加速），终端模拟器与复用器合一</td>
+<td>Omarchy 默认跑在终端内的 TUI（如 foot/Ghostty）；另已衍生 <code>herdr-core</code> + 独立桌面端</td>
+</tr>
+<tr>
+<td><strong>移动端联动</strong></td>
+<td><strong>原生 iOS App</strong>：扫码/SSH/Tailscale 直连 PC Server、原生触控分屏、快捷控制栏、Handoff</td>
+<td>Omarchy 用的 <strong>Herdr TUI 无官方手机端</strong>（官方新 iOS App 仅支持 <code>herdr-core</code> + SSH）</td>
+</tr>
+<tr>
+<td><strong>远程连接</strong></td>
+<td>原生支持 <code>ssh://</code> 与<strong>内置 Tailscale</strong>（Rex Server 可直接作为独立节点加入 tailnet）</td>
+<td>依赖 <code>herdr --remote</code> 走 SSH，远程按键策略需通过 <code>--remote-keybindings</code> 区分</td>
+</tr>
+<tr>
+<td><strong>AI Agent</strong></td>
+<td>内置 <code>rex skill</code> + hooks（Claude Code / Codex / OpenCode / Pi），Agent 可主动分屏、抓屏、编排任务；侧边栏亦有状态提示</td>
+<td>强项在<strong>多 Agent 状态监控与收件箱式提醒</strong>（Working / Blocked / Done / Idle 颜色聚合）</td>
+</tr>
+<tr>
+<td><strong>快捷键模型</strong></td>
+<td>Mac 默认原生单组合键（无 prefix）；通过 <code>init.lua</code> 支持 <code>&gt;</code> 键序，可复刻 prefix 习惯</td>
+<td>Prefix 模型（原生默认 <code>Ctrl+B</code>，Omarchy 改为 <code>Ctrl+Space</code>），鼠标与键位均偏向 tmux</td>
+</tr>
+<tr>
+<td><strong>配置与编程</strong></td>
+<td>单文件 Lua（<code>~/.config/rex/init.lua</code>）+ <code>rex</code> CLI（支持 <code>--json</code>）+ 事件钩子</td>
+<td>TOML（<code>~/.config/herdr/config.toml</code>）</td>
+</tr>
+<tr>
+<td><strong>开源 / 费用</strong></td>
+<td>个人使用免费、免账号、支持自托管</td>
+<td>开源免费（Rust 编写）、本地/自托管</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>关于 Herdr 移动端的补充</strong>：Herdr 生态近期已拆出无头运行时 <code>herdr-core</code> 以及官方 iOS/Android 伴侣 App（通过 SSH 直连 <code>herdr-core</code>，提供 Agent Inbox 与终端接入），但<strong>不支持旧版 Herdr TUI 后端</strong>。相比之下，Rex 的桌面、Linux Server、iOS 端从底层协议就是统一设计的，开箱打通体验更顺畅。</p>
+</blockquote>
+<hr>
+<h2>4. 快捷键对照与迁移参考</h2>
+<p>如果你习惯了 Omarchy 上 Herdr 的 <code>Ctrl+Space</code>（原生 <code>Ctrl+B</code>）prefix 习惯，可以参考下表对照 Rex 默认键位：</p>
+<table>
+<thead>
+<tr>
+<th>操作</th>
+<th>Herdr 默认（Omarchy prefix = <code>Ctrl+Space</code>）</th>
+<th>Rex（macOS 默认）</th>
+<th>Rex <code>init.lua</code> 自定义说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>切换顶层容器</td>
+<td><code>prefix + w</code> / <code>prefix + g</code>（Workspace）</td>
+<td><code>Cmd + K</code>（Session）</td>
+<td>支持单组合键或 <code>&gt;</code> 键序</td>
+</tr>
+<tr>
+<td>新建 Tab</td>
+<td><code>prefix + c</code></td>
+<td><code>Cmd + T</code></td>
+<td><code>rex.bind(&quot;ctrl+space&gt;c&quot;, &quot;client.tab.new&quot;)</code></td>
+</tr>
+<tr>
+<td>向右分屏</td>
+<td><code>prefix + v</code></td>
+<td><code>Cmd + D</code></td>
+<td><code>rex.bind(&quot;ctrl+space&gt;v&quot;, &quot;pane.split&quot;, { direction = &quot;right&quot; })</code></td>
+</tr>
+<tr>
+<td>向下分屏</td>
+<td><code>prefix + -</code></td>
+<td><code>Shift + Cmd + D</code></td>
+<td><code>rex.bind(&quot;ctrl+space&gt;-&quot;, &quot;pane.split&quot;, { direction = &quot;down&quot; })</code></td>
+</tr>
+<tr>
+<td>放大当前 Pane</td>
+<td><code>prefix + z</code></td>
+<td>需自绑（如 <code>Cmd + E</code>）</td>
+<td><code>rex.bind(&quot;ctrl+space&gt;z&quot;, &quot;pane.zoom&quot;)</code></td>
+</tr>
+<tr>
+<td>命令面板/帮助</td>
+<td><code>prefix + ?</code></td>
+<td><code>Shift + Cmd + P</code></td>
+<td>修改配置后执行 <code>rex config reload</code> 生效</td>
+</tr>
+</tbody>
+</table>
+<p><em>注：具体内置 action 名称可用 <code>rex client ls</code> 和 <code>rex -C &lt;client-label&gt; actions</code> 查询。</em></p>
+<hr>
+<h2>5. 平台支持现状（2026-12）</h2>
+<table>
+<thead>
+<tr>
+<th>组件</th>
+<th>macOS</th>
+<th>Linux</th>
+<th>iOS（iPhone / iPad）</th>
+<th>Windows</th>
+<th>FreeBSD</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Client（GUI 客户端）</strong></td>
+<td>✅ 公测中（自包含 Local Server）</td>
+<td>🚧 Discord 内测 / 开发中</td>
+<td>✅ 已上线（支持直连 PC Server）</td>
+<td>🚧 开发中</td>
+<td>❌ 暂无</td>
+</tr>
+<tr>
+<td><strong>Server（服务端）</strong></td>
+<td>✅ 原生支持</td>
+<td>✅ 原生支持</td>
+<td>❌ 不适用</td>
+<td>🚧 内部运行中</td>
+<td>✅ 原生支持</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2>6. 结合当前设备的落地思路与待验证清单</h2>
+<p>由于目前 <strong>Omarchy（Linux）上 Rex 原生 GUI 客户端尚未公开发布</strong>，但 <strong>Linux 端 <code>rex server</code> 已成熟</strong>，同时 <strong>Mac 与 iOS 客户端均已可用</strong>，现阶段最务实的组合路径是：</p>
+<ol>
+<li><strong>分工过渡</strong>：
+<ul>
+<li>在 <strong>Mac / Linux 服务器</strong> 上跑 <code>rex server</code>，通过 <strong>SSH 或内置 Tailscale</strong> 与 <strong>iOS 客户端</strong> 打通，承接需要手机随时看进度、操控 Coding Agent 的长任务。</li>
+<li>在 <strong>Omarchy 本地桌面</strong>（<code>SUPER+S</code> scratchpad）继续用顺手的 <strong>Herdr</strong>，等 Rex Linux GUI 客户端成熟后再评估是否完全统一。</li>
+</ul>
+</li>
+<li><strong>后续实测清单</strong>：
+<ul>
+<li><input disabled="" type="checkbox"> 在 Linux（Omarchy 机或云端节点）部署 <code>rex server</code>，实测用 iOS 与 Mac 客户端通过 Tailscale / SSH 连接的延迟与断线重连体验。</li>
+<li><input disabled="" type="checkbox"> 在 <code>~/.config/rex/init.lua</code> 中配一套贴近 Herdr（<code>ctrl+space&gt;...</code>）的快捷键映射，验证肌肉记忆无缝切换。</li>
+<li><input disabled="" type="checkbox"> 运行 <code>rex skill setup</code> 接入 Claude Code / Codex，对比 Rex「Agent 主动分屏/抓屏」与 Herdr「四态侧边栏监控」的实际工作流差异。</li>
+</ul>
+</li>
+</ol>
+
+
+    <footer>shared via <a href="https://yuler.github.io/share/">gh-share</a></footer>
+  </main>
+</body>
+</html>
