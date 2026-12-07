@@ -109,23 +109,48 @@
     return `<div class="shelf" style="${style}">${itemsHtml}</div>`;
   }
 
-  function stub(text, w) {
-    return `<div class="ph-block paper stub" style="width:${px(w)}"><b>${text}</b></div>`;
+  // Receipt-paper stat stub on the Home shelf. `best` adds the amber stamp (最佳一轮).
+  function stub(label, value, sub = "", { w = 96, best = false } = {}) {
+    return `<div class="stat-stub ${best ? "best" : ""}" style="width:${px(w)}">
+      <span class="ss-label">${label}</span>
+      <span class="ss-value">${value}</span>
+      ${sub ? `<span class="ss-sub">${sub}</span>` : ""}
+      ${best ? `<i class="ss-stamp">最佳</i>` : ""}
+    </div>`;
   }
 
-  // Dust Bin review grid; `lift` marks the tapped tile lifted into a floating preview.
-  function tileGrid(n, cols, { gap = 8, lift = -1, style = "" } = {}) {
+  // The four Home shelf stubs; only 最佳一轮 needs new data (max RoundHistory.freedBytes).
+  function statStubs(w) {
+    return [
+      stub("连续扫尘", "6 天", "", { w }),
+      stub("累计释放", "2.4 GB", "共 1,208 张", { w }),
+      stub("今日已释放", "48 MB", "", { w }),
+      stub("最佳一轮", "184 MB", "12 月 3 日", { w, best: true })
+    ].join("");
+  }
+
+  // Dust Bin review grid. Tap = move out of the Dust Bin (same as phone); `restored` tiles show 已留光.
+  function tileGrid(n, cols, { gap = 8, restored = [], style = "" } = {}) {
     const tiles = Array.from({ length: n }, (_, i) =>
-      `<div class="tile ${i === lift ? "lifted" : ""}">${photo(i + 3)}<i class="rescue">↺</i>
-        ${i === lift ? `<div class="lift-actions">${pill("救回", "dark")}${pill("全屏")}</div>` : ""}
-      </div>`
+      `<div class="tile ${restored.includes(i) ? "restored" : ""}">${photo(i + 3)}${restored.includes(i) ? `<span class="tile-tag">已留光</span>` : ""}</div>`
     ).join("");
     return `<div class="tgrid" style="grid-template-columns:repeat(${cols},1fr);gap:${px(gap)};${style}">${tiles}</div>`;
+  }
+
+  // System context-menu preview (long press / right click): enlarged photo + native menu.
+  function ctxPreview(w, style = "") {
+    return `<div class="ctx" style="width:${px(w)};${style}">
+      <div class="ctx-photo" style="height:${px(w * 0.75)}">${photo(5)}</div>
+      <div class="ctx-menu">
+        <div><span>移出尘筐</span><span>↺</span></div>
+        <div><span>全屏查看</span><span>⤢</span></div>
+      </div>
+    </div>`;
   }
 
   function dim(html, style = "") {
     return `<div class="dim-layer" style="${style}">${html}</div>`;
   }
 
-  window.SC = { photo, anno, pill, btn, topbar, swipeCard, bin, jar, fan, modeStack, printer, receipt, sticker, shelf, stub, tileGrid, dim };
+  window.SC = { photo, anno, pill, btn, topbar, swipeCard, bin, jar, fan, modeStack, printer, receipt, sticker, shelf, stub, statStubs, tileGrid, ctxPreview, dim };
 })();

@@ -1,7 +1,7 @@
 // iPad 13" landscape (scene ≈ 872 × 603 under the top bar). Desk scene: the space around
 // the photo holds Dustlight's own objects (Dust Bin, Light Jar, deck, printer) instead of panels.
 (function () {
-  const { photo, anno, pill, btn, topbar, swipeCard, bin, jar, fan, modeStack, printer, receipt, sticker, shelf, stub, tileGrid, dim } = window.SC;
+  const { photo, anno, pill, btn, topbar, swipeCard, bin, jar, fan, modeStack, printer, receipt, sticker, shelf, statStubs, tileGrid, ctxPreview, dim } = window.SC;
 
   const MODES = [
     ["✦ 今日拾光", "15", true],
@@ -18,7 +18,6 @@
       <div class="side-group">模式</div>
       ${MODES.map(([l, c, a]) => `<div class="side-item ${a ? "active" : ""}"><span>${l}</span><span>${c}</span></div>`).join("")}
       <div style="flex:1"></div>
-      <div class="side-item"><span>🏆 尘榜与记录</span></div>
       <div class="side-item"><span>⚙ 设置</span></div>
     </div>`;
   }
@@ -37,13 +36,8 @@
         ${anno("今日 15 张照片扇形 = 视觉中心", "left:600px;top:66px")}
         ${btn("开始扫尘 · 15 张 · 约 1 分钟", "primary", "left:418px;top:396px;width:260px;min-height:42px;font-size:12px")}
         <span class="hint" style="left:470px;top:446px">冷却中 128 张不会被抽中</span>
-        ${shelf(`
-          ${jar(86, { fill: 0.7, count: 312, label: "累计留光" })}
-          ${bin(92, { count: 9, label: "累计释放 2.4 GB" })}
-          ${stub("连续\n6 天\n最佳 9 天", 70)}
-          ${sticker("尘榜 #1\n184 MB", 6, "", "margin-bottom:40px")}
-        `, "left:236px;right:24px;top:476px;height:140px")}
-        ${anno("架子：统计变成实物", "left:236px;top:470px")}
+        ${shelf(statStubs(112), "left:236px;right:24px;top:476px;height:140px")}
+        ${anno("架子：4 张小票存根 · 仅展示", "left:236px;top:470px")}
       </div>`;
     },
 
@@ -75,12 +69,14 @@
         ${topbar(pill("‹ 返回"), `<span style="font-size:13px;font-weight:800">结算 · 尘筐 21 张 · 168 MB</span>`,
           `${jar(28, { fill: 0.4, count: "", label: "" })}${btn("全部救回", "", "min-height:28px")}`)}
         <div class="scene">
-          ${tileGrid(21, 6, { gap: 10, lift: 8, style: "left:0;right:0;top:0" })}
-          ${anno("网格铺满 · 6 列", "left:4px;top:-4px")}
-          ${anno("点照片 = 抬起放大预览", "left:330px;top:150px")}
+          ${tileGrid(21, 6, { gap: 10, restored: [4, 13], style: "left:0;right:0;top:0" })}
+          ${anno("网格铺满 · 6 列 · 点照片 = 移出尘筐", "left:4px;top:-4px")}
+          <div class="blur-scrim"></div>
+          ${ctxPreview(260, "left:306px;top:70px")}
+          ${anno("长按 / 右键 = 系统 context menu 预览", "left:306px;top:56px")}
           <div class="flight" style="left:400px;top:-2px;width:440px;transform:rotate(-8deg)"></div>
           ${anno("救回 → 飞回光瓶", "left:640px;top:4px")}
-          <span class="hint" style="left:452px;top:520px;white-space:normal;width:190px;line-height:1.5">确认后进入「最近删除」<br>30 天内都能找回</span>
+          <span class="hint" style="left:452px;top:520px;white-space:normal;width:220px;line-height:1.5">点照片移出尘筐 · 长按预览<br>确认后进入「最近删除」，30 天内可找回</span>
           <div style="right:40px;top:444px">${bin(112, { count: 21, label: "", cta: "确认扫尘" })}</div>
           ${anno("尘筐坐在右下 · CTA 在它身上", "right:20px;top:428px")}
         </div>`;
@@ -94,7 +90,8 @@
           <div style="left:311px;top:50px">${receipt(250, 470)}</div>
           ${anno("小票从打印机吐出", "left:580px;top:12px")}
           ${sticker("连续\n7 天", -9, "blue", "left:196px;top:96px")}
-          ${sticker("尘榜 #2\n本周最佳", 8, "", "left:592px;top:110px")}
+          ${sticker("本轮第 2 名\n共 37 轮", 8, "", "left:592px;top:110px")}
+          ${anno("满 3 轮且进前 3 才贴 · 第 1 名显示「新纪录」", "left:580px;top:170px")}
           <div style="left:92px;top:230px">${bin(130, { count: 6, label: "扫掉 6 张 · 释放 48 MB" })}</div>
           <div style="right:104px;top:236px">${jar(118, { fill: 0.55, count: 9, label: "留光 9 张" })}</div>
           ${anno("左：本轮尘筐  右：本轮光瓶", "left:90px;top:214px")}

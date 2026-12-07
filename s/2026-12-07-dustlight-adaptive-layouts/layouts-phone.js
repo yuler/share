@@ -50,6 +50,7 @@
         <div class="col grow" style="padding:0 14px">
           ${blk("Thermal Receipt Paper", { sub: "Date · Freed Space · Kept / Swept\nStreak Stamp · Torn Edge", tag: "Centered", cls: "solid grow" })}
         </div>
+        ${blk("Rank Sticker", { sub: "本轮第 2 名 · 共 37 轮（满 3 轮且进前 3 才显示）", tag: "Top 3", cls: "amber", style: "min-height:30px" })}
         ${blk("Share Poster CTA", { cls: "cta", style: "min-height:40px" })}
         <div class="grid-2">
           ${blk("Play Again", { cls: "amber", style: "min-height:34px" })}
@@ -122,6 +123,7 @@
         <div class="col grow" style="padding:0 10px">
           ${blk("Compact Thermal Receipt", { sub: "Freed Space · Kept / Swept\nStreak Stamp", tag: "Cover", cls: "solid grow" })}
         </div>
+        ${blk("Rank Sticker", { sub: "本轮第 2 名 · 共 37 轮", tag: "Top 3", cls: "amber", style: "min-height:26px;padding:3px" })}
         ${blk("Share Poster CTA", { cls: "cta", style: "min-height:36px" })}
         <div class="grid-2">
           ${blk("Again", { cls: "amber", style: "min-height:32px" })}

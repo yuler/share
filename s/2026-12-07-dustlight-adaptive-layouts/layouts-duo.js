@@ -2,7 +2,7 @@
 // photos and illustrations may span the crease; buttons, text and tappable items never sit on it.
 // Left page: x 0–199 · right page: x 223–422.
 (function () {
-  const { anno, pill, btn, topbar, swipeCard, bin, jar, fan, modeStack, printer, receipt, sticker, shelf, stub, tileGrid, dim } = window.SC;
+  const { anno, pill, btn, topbar, swipeCard, bin, jar, fan, modeStack, printer, receipt, sticker, shelf, statStubs, tileGrid, ctxPreview, dim } = window.SC;
 
   const MODES = [["随机", 1204, 1], ["截图", 386, 2], ["大视频", 42, 5], ["往年", 27, 6], ["连拍", 158, 3], ["模糊", 64, 7]];
 
@@ -18,13 +18,8 @@
             <span class="hint">周六 · 15 张 · 约 1 分钟</span>
           </div>
           ${btn("开始扫尘", "primary", "left:223px;top:236px;width:199px;min-height:40px")}
-          ${shelf(`
-            ${jar(54, { fill: 0.7, count: 312, label: "留光" })}
-            ${bin(58, { count: 9, label: "2.4 GB" })}
-            ${stub("连续\n6 天", 44)}
-          `, "left:0;width:199px;top:330px;height:120px;padding:0 4px 6px")}
-          ${sticker("尘榜 #1 · 184 MB", -4, "", "left:30px;top:476px;font-size:10px")}
-          ${anno("左页：架子", "left:0;top:318px")}
+          ${shelf(statStubs(84), "left:0;width:199px;top:330px;flex-wrap:wrap;row-gap:12px;padding:8px 4px 8px")}
+          ${anno("左页：架子 2×2", "left:0;top:318px")}
           <span class="hint" style="left:223px;top:296px">清理模式</span>
           <div style="left:223px;width:199px;top:318px;display:grid;grid-template-columns:repeat(3,1fr);row-gap:10px;justify-items:center">
             ${MODES.map(([l, c, s]) => modeStack(l, c, s, 58)).join("")}
@@ -53,9 +48,12 @@
         ${topbar(`${pill("‹")}<span style="font-size:12px;font-weight:800">结算 · 14 张</span>`, "",
           `${jar(24, { fill: 0.4, count: "", label: "" })}${btn("全部救回", "", "min-height:26px;padding:0 10px")}`)}
         <div class="scene">
-          ${tileGrid(14, 4, { gap: 24, lift: 5, style: "left:0;right:0;top:0" })}
+          ${tileGrid(14, 4, { gap: 24, restored: [2, 9], style: "left:0;right:0;top:0" })}
+          <div class="blur-scrim"></div>
+          ${ctxPreview(176, "left:234px;top:60px")}
+          ${anno("长按预览（放右页，不跨折痕）", "right:0;top:46px")}
           ${anno("4 列 · 中缝正好落在折痕", "left:4px;top:-4px")}
-          <span class="hint" style="left:0;top:470px;white-space:normal;width:190px;line-height:1.5">点照片抬起预览<br>30 天内可在「最近删除」找回</span>
+          <span class="hint" style="left:0;top:470px;white-space:normal;width:190px;line-height:1.5">点照片移出尘筐 · 长按预览<br>30 天内可在「最近删除」找回</span>
           <div style="right:0;top:322px">${bin(112, { count: 14, label: "", cta: "确认扫尘" })}</div>
           ${anno("尘筐与 CTA 在右页", "right:0;top:316px")}
         </div>`;
@@ -72,7 +70,7 @@
             ${bin(76, { count: 6, label: "48 MB" })}${jar(70, { fill: 0.55, count: 9, label: "留光 9" })}
           </div>
           ${sticker("连续 7 天", -6, "blue", "left:240px;top:140px")}
-          ${sticker("尘榜 #2", 7, "", "left:330px;top:160px")}
+          ${sticker("第 2 名 · 共 37 轮", 5, "", "left:300px;top:176px")}
           <div style="left:223px;width:199px;top:350px;display:flex;flex-direction:column;gap:8px">
             ${btn("↗ 分享海报", "primary", "min-height:40px")}${btn("再来一轮", "amber")}${btn("回到今日")}
           </div>

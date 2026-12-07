@@ -1,7 +1,7 @@
 // iPad 13" portrait (scene ≈ 645 × 830 under the top bar). Same desk scene as landscape,
 // stacked vertically: Dust Bin and Light Jar drop to the two bottom corners, next to the thumbs.
 (function () {
-  const { anno, pill, btn, topbar, swipeCard, bin, jar, fan, modeStack, printer, receipt, sticker, shelf, stub, tileGrid, dim } = window.SC;
+  const { anno, pill, btn, topbar, swipeCard, bin, jar, fan, modeStack, printer, receipt, sticker, shelf, statStubs, tileGrid, ctxPreview, dim } = window.SC;
 
   const MODES = [["随机", 1204, 1], ["截图", 386, 2], ["大视频", 42, 5], ["往年今日", 27, 6], ["相似连拍", 158, 3], ["模糊照片", 64, 7]];
 
@@ -20,13 +20,8 @@
           <div style="left:92px;top:30px">${fan(460, 300, 5)}</div>
           ${btn("开始扫尘 · 15 张 · 约 1 分钟", "primary", "left:182px;top:356px;width:280px;min-height:42px;font-size:12px")}
           <span class="hint" style="left:50%;top:406px;transform:translateX(-50%)">冷却中 128 张不会被抽中</span>
-          ${shelf(`
-            ${jar(84, { fill: 0.7, count: 312, label: "累计留光" })}
-            ${bin(90, { count: 9, label: "累计释放 2.4 GB" })}
-            ${stub("连续\n6 天\n最佳 9 天", 70)}
-            ${sticker("尘榜 #1\n184 MB", 6, "", "margin-bottom:40px")}
-          `, "left:0;right:0;top:446px;height:160px")}
-          ${anno("架子：统计变成实物", "left:0;top:440px")}
+          ${shelf(statStubs(120), "left:0;right:0;top:446px;height:160px")}
+          ${anno("架子：4 张小票存根 · 仅展示", "left:0;top:440px")}
           <span class="hint" style="left:0;top:640px">清理模式 · 叠得越厚，待清理越多</span>
           <div style="left:0;right:0;top:666px;display:flex;justify-content:space-between">
             ${MODES.map(([l, c, s]) => modeStack(l, c, s, 96)).join("")}
@@ -57,9 +52,12 @@
         ${topbar(pill("‹ 返回"), `<span style="font-size:13px;font-weight:800">结算 · 21 张 · 168 MB</span>`,
           `${jar(28, { fill: 0.4, count: "", label: "" })}${btn("全部救回", "", "min-height:28px")}`)}
         <div class="scene">
-          ${tileGrid(21, 5, { gap: 10, lift: 7, style: "left:0;right:0;top:0" })}
-          ${anno("网格铺满 · 5 列", "left:4px;top:-4px")}
-          <span class="hint" style="left:0;bottom:12px;white-space:normal;width:260px;line-height:1.5">点照片抬起预览 · 右上角 ↺ 救回<br>确认后进入「最近删除」，30 天内可找回</span>
+          ${tileGrid(21, 5, { gap: 10, restored: [3, 11], style: "left:0;right:0;top:0" })}
+          ${anno("网格铺满 · 5 列 · 点照片 = 移出尘筐", "left:4px;top:-4px")}
+          <div class="blur-scrim"></div>
+          ${ctxPreview(250, "left:198px;top:150px")}
+          ${anno("长按 / 右键 = 系统 context menu 预览", "left:198px;top:136px")}
+          <span class="hint" style="left:0;bottom:12px;white-space:normal;width:260px;line-height:1.5">点照片移出尘筐 · 长按预览<br>确认后进入「最近删除」，30 天内可找回</span>
           <div style="right:20px;bottom:0">${bin(150, { count: 21, label: "", cta: "确认扫尘 · 168 MB" })}</div>
         </div>`;
     },
@@ -71,7 +69,7 @@
           <div style="left:172px;top:0">${printer(300)}</div>
           <div style="left:197px;top:50px">${receipt(250, 420)}</div>
           ${sticker("连续\n7 天", -9, "blue", "left:70px;top:150px")}
-          ${sticker("尘榜 #2\n本周最佳", 8, "", "right:66px;top:120px")}
+          ${sticker("本轮第 2 名\n共 37 轮", 8, "", "right:66px;top:120px")}
           <div style="left:70px;top:510px">${bin(124, { count: 6, label: "释放 48 MB" })}</div>
           <div style="right:80px;top:516px">${jar(112, { fill: 0.55, count: 9, label: "留光 9 张" })}</div>
           ${anno("打印机 → 小票 → 尘筐 / 光瓶 → 按钮", "left:0;top:0")}
