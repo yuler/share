@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Dustlight — Adaptive Layout Board</title>
+  <link rel="stylesheet" href="./style.css" />
+  <link rel="stylesheet" href="./frames.css" />
+  <link rel="stylesheet" href="./scene.css" />
+</head>
+<body>
+  <h1 class="board-title">Dustlight Layout Board</h1>
+
+  <div class="toolbar" id="toolbar" aria-label="Canvas tools">
+    <button data-act="out" title="缩小">−</button>
+    <span class="zoom-label" id="zoom-label">100%</span>
+    <button data-act="in" title="放大">+</button>
+    <i class="tb-sep"></i>
+    <button data-act="fit">适应画布</button>
+    <button data-act="actual">100%</button>
+  </div>
+
+  <main class="canvas" id="canvas">
+    <div class="board" id="board"></div>
+  </main>
+
+  <script src="./devices.js"></script>
+  <script src="./scene.js"></script>
+  <script src="./layouts-phone.js"></script>
+  <script src="./layouts-duo.js"></script>
+  <script src="./layouts-ipad-landscape.js"></script>
+  <script src="./layouts-ipad-portrait.js"></script>
+  <script src="./board.js"></script>
+</body>
+</html>

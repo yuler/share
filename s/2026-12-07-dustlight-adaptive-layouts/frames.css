@@ -1,0 +1,232 @@
+/* CSS-drawn device frames. Screen sizes are logical pt × 0.66. */
+.frame {
+  --bz: 9px;
+  --r: 46px;
+  --sb: 32px;
+  --pad: 10px;
+  position: relative;
+  padding: var(--bz);
+  border-radius: var(--r);
+  background: linear-gradient(145deg, #4A433D, #1C1712 38%, #2B251F 70%, #4A433D);
+  box-shadow:
+    0 0 0 2px #8C847B,
+    0 0 0 3px #3A332D,
+    0 26px 54px rgba(59, 47, 36, 0.26);
+}
+
+.frame .screen {
+  position: relative;
+  width: var(--w);
+  height: var(--h);
+  border-radius: calc(var(--r) - var(--bz));
+  background: var(--paper);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.frame .app {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: var(--sb) var(--pad) 16px;
+}
+
+.statusbar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--sb);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 calc(var(--pad) + 14px);
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--ink);
+  z-index: 10;
+  pointer-events: none;
+}
+
+.statusbar .sb-icons {
+  letter-spacing: 1px;
+  font-size: 9px;
+}
+
+.home-ind {
+  position: absolute;
+  bottom: 6px;
+  left: 50%;
+  width: 34%;
+  height: 4px;
+  transform: translateX(-50%);
+  border-radius: 999px;
+  background: rgba(59, 47, 36, 0.4);
+  z-index: 10;
+}
+
+.cam {
+  position: absolute;
+  z-index: 11;
+  background: #0B0907;
+  border-radius: 999px;
+}
+
+/* Punch-hole front camera: black cutout with a lens and a faint glint. */
+.cam.hole {
+  background:
+    radial-gradient(circle at 36% 34%, rgba(160, 190, 255, 0.55) 0 8%, transparent 14%),
+    radial-gradient(circle at 50% 50%, #1D2433 0 26%, #0A0D14 34%, #050505 58%, #000 100%);
+  box-shadow: 0 0 0 1.5px rgba(0, 0, 0, 0.9), 0 0 0 3px rgba(255, 255, 255, 0.05);
+}
+
+.hw {
+  position: absolute;
+  background: linear-gradient(90deg, #6E665E, #A39A90, #6E665E);
+  border-radius: 2px;
+}
+
+/* iPhone 6.9" — 440 × 956 pt */
+.frame.iphone {
+  --w: 290px;
+  --h: 631px;
+}
+
+.frame.iphone .cam {
+  top: calc(var(--bz) + 9px);
+  left: 50%;
+  width: 82px;
+  height: 24px;
+  transform: translateX(-50%);
+}
+
+/* iPhone Duo folded cover — 390 × 780 pt */
+.frame.duo-folded {
+  --w: 257px;
+  --h: 515px;
+  --bz: 8px;
+  --r: 40px;
+  --sb: 26px;
+}
+
+.frame.duo-folded .cam {
+  top: calc(var(--bz) + 8px);
+  left: 50%;
+  width: 13px;
+  height: 13px;
+  transform: translateX(-50%);
+}
+
+/* Folded hinge: a smooth barrel along the left edge, flush with the frame. */
+.frame.duo-folded::before {
+  content: "";
+  position: absolute;
+  left: -6px;
+  top: 26px;
+  bottom: 26px;
+  width: 8px;
+  border-radius: 6px 0 0 6px;
+  background: linear-gradient(90deg, #6E665E, #A39A90 35%, #4A433D 70%, #2B251F);
+}
+
+/* iPhone Duo unfolded inner — 669 × 951 pt */
+.frame.duo-unfolded {
+  --w: 442px;
+  --h: 628px;
+  --bz: 8px;
+  --r: 30px;
+  --sb: 26px;
+}
+
+.frame.duo-unfolded .cam {
+  top: calc(var(--bz) + 7px);
+  left: calc(var(--bz) + 75%);
+  width: 12px;
+  height: 12px;
+  transform: translateX(-50%);
+}
+
+/* Hinge seam: a thin split in the top and bottom bezel at the fold line. */
+.frame.duo-unfolded::before,
+.frame.duo-unfolded::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  width: 2px;
+  height: var(--bz);
+  transform: translateX(-50%);
+  background: linear-gradient(180deg, #0B0907, #5A524A);
+}
+
+.frame.duo-unfolded::before {
+  top: 0;
+}
+
+.frame.duo-unfolded::after {
+  bottom: 0;
+}
+
+/* Soft crease: a faint fold shadow over the centre line. */
+.crease {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 22px;
+  transform: translateX(-50%);
+  background: linear-gradient(90deg, transparent, rgba(59, 47, 36, 0.06) 35%, rgba(255, 255, 255, 0.35) 50%, rgba(59, 47, 36, 0.06) 65%, transparent);
+  z-index: 12;
+  pointer-events: none;
+}
+
+.crease::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  border-left: 1.5px dashed rgba(217, 144, 47, 0.55);
+}
+
+/* iPad 13" — 1032 × 1376 pt */
+.frame.ipad-portrait,
+.frame.ipad-landscape {
+  --bz: 15px;
+  --r: 34px;
+  --sb: 22px;
+  --pad: 18px;
+}
+
+.frame.ipad-portrait {
+  --w: 681px;
+  --h: 908px;
+}
+
+.frame.ipad-landscape {
+  --w: 908px;
+  --h: 681px;
+}
+
+.frame.ipad-portrait .home-ind,
+.frame.ipad-landscape .home-ind {
+  width: 22%;
+}
+
+/* Front camera sits on the landscape long edge. */
+.frame.ipad-landscape .cam {
+  top: 6px;
+  left: 50%;
+  width: 5px;
+  height: 5px;
+}
+
+.frame.ipad-portrait .cam {
+  left: 6px;
+  top: 50%;
+  width: 5px;
+  height: 5px;
+}
