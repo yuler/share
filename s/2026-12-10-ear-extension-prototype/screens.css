@@ -572,3 +572,23 @@ body.light {
   place-items: center;
   flex: none;
 }
+
+/* Inline mode (toolbar "Inline" / N): pins grow into labelled pills. */
+.inline-notes .anno {
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px 3px 4px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--bg) 92%, transparent);
+  border: 1px solid var(--pri);
+  color: var(--fg);
+  font-size: 10.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  backdrop-filter: blur(8px);
+}
+
+.inline-notes .anno b {
+  width: 16px;
+  height: 16px;
+}
