@@ -234,15 +234,15 @@
         idle: () => withNotes(browserFrame({
           ctrlSplit: splitCtrl({}),
           pageOverlay: `
-            <div class="anno" style="top:10px;right:12px" data-note="工具栏图标高亮（YouTube 命中）"><b>1</b></div>
-            <div class="anno" style="top:284px;right:226px" data-note="全屏 ⛶ 最右侧 · 左侧默认快下 / 右侧 ▴ 展开弹窗"><b>2</b></div>
+            <div class="anno r" style="top:2px;right:12px" data-note="工具栏图标高亮（YouTube 命中）"><b>1</b></div>
+            <div class="anno r" style="top:288px;right:240px" data-side="top" data-note="全屏 ⛶ 最右侧 · 左侧默认快下 / 右侧 ▴ 展开弹窗"><b>2</b></div>
           `,
         }), ['工具栏图标高亮（YouTube 命中）', '全屏 ⛶ 最右侧 · 左侧默认快下 / 右侧 ▴ 展开弹窗']),
         popover: () => withNotes(browserFrame({
           ctrlSplit: splitCtrl({ cls: 'open', arrow: '▾' }),
           playerPopover: popoverOptions(),
           pageOverlay: `
-            <div class="anno" style="top:20px;left:24px" data-note="弹窗从按钮正上方「向上展开」并锁定控制栏不隐藏"><b>1</b></div>
+            <div class="anno" style="top:43px;left:258px" data-note="弹窗从按钮正上方「向上展开」并锁定控制栏不隐藏"><b>1</b></div>
           `,
         }), ['弹窗从按钮正上方「向上展开」并锁定控制栏不隐藏']),
         downloading: () => withNotes(browserFrame({
@@ -250,8 +250,8 @@
           ctrlSplit: splitCtrl({ progress: true }),
           pageOverlay: `
             ${popoverProgress()}
-            <div class="anno" style="top:284px;right:226px" data-note="悬停时胶囊内联进度 · 移开鼠标控制栏自然隐藏"><b>1</b></div>
-            <div class="anno" style="top:216px;right:14px" data-note="工具栏角标同步进度，点击查看入库详情"><b>2</b></div>
+            <div class="anno r" style="top:288px;right:240px" data-side="top" data-note="悬停时胶囊内联进度 · 移开鼠标控制栏自然隐藏"><b>1</b></div>
+            <div class="anno r" style="top:2px;right:12px" data-note="工具栏角标同步进度，点击查看入库详情"><b>2</b></div>
           `,
         }), ['悬停时胶囊内联进度 · 移开鼠标控制栏自然隐藏', '工具栏角标同步进度，点击查看入库详情']),
         setup: () => browserFrame({
