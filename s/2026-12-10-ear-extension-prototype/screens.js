@@ -1,4 +1,4 @@
-// Ear Browser Extension — 3-Variant Layout Board (A: Action Bar, B: Player Overlay, C: Floating Dock + Toolbar)
+// Ear Browser Extension — Final Single-Column Prototype (Player Control Bar Split Pill)
 (function () {
   const recItems = `
     <div class="yt-rec"><div class="yt-rec-thumb"></div><div class="yt-rec-meta"><div class="bar w110"></div><div class="bar w56"></div></div></div>
@@ -7,14 +7,30 @@
     <div class="yt-rec"><div class="yt-rec-thumb"></div><div class="yt-rec-meta"><div class="bar w110"></div><div class="bar w56"></div></div></div>
   `;
 
+  const splitCtrl = ({ cls = '', label = '⬇ Ear', arrow = '▴', progress = false }) => {
+    if (progress) {
+      return `
+        <div class="ear-ctrl-split progress ${cls}">
+          <div class="fill"></div>
+          <span class="ear-ctrl-main">64% · 5.2M/s</span>
+          <span class="ear-ctrl-arrow">▴</span>
+        </div>`;
+    }
+    return `
+      <div class="ear-ctrl-split ${cls}">
+        <span class="ear-ctrl-main">${label}</span>
+        <span class="ear-ctrl-arrow">${arrow}</span>
+      </div>`;
+  };
+
   const browserFrame = ({
     toolbarState = 'active',
-    playerOverlay = '',
-    actionExtra = '',
+    toolbarBadge = '',
+    ctrlSplit = splitCtrl({}),
+    playerPopover = '',
     pageOverlay = '',
-    extraClass = '',
   }) => `
-    <div class="browser ${extraClass}">
+    <div class="browser">
       <div class="chrome-top">
         <div class="dots"><i></i><i></i><i></i></div>
         <div class="url-bar">
@@ -23,17 +39,31 @@
         </div>
         <div class="ext-tray">
           <div class="ext-icon muted">···</div>
-          <div class="ext-icon ${toolbarState}">E</div>
+          <div class="ext-icon ${toolbarState}">E${toolbarBadge}</div>
         </div>
       </div>
       <div class="yt-page">
         <div class="yt-main">
           <div class="yt-player">
-            ${playerOverlay}
             <div class="yt-play-mark">▶</div>
-            <div class="yt-scrub">
-              <div class="yt-bar"><i></i></div>
-              <div class="yt-time"><span>04:52 / 14:28</span><span>CC · HD</span></div>
+            ${playerPopover}
+            <div class="ytp-bottom">
+              <div class="ytp-progress"><i></i></div>
+              <div class="ytp-controls">
+                <div class="ytp-left">
+                  <span class="ytp-btn">▶</span>
+                  <span class="ytp-btn">⏭</span>
+                  <span class="ytp-btn">🔊</span>
+                  <span class="ytp-time">04:52 / 14:28</span>
+                </div>
+                <div class="ytp-right">
+                  <span class="ytp-btn"><span class="ytp-cc">CC</span></span>
+                  <span class="ytp-btn">⚙</span>
+                  <span class="ytp-btn">▭</span>
+                  <span class="ytp-btn">⛶</span>
+                  ${ctrlSplit}
+                </div>
+              </div>
             </div>
           </div>
           <div class="yt-title">How to Build Comprehensible Input Habits with Real Podcasts</div>
@@ -48,7 +78,7 @@
             <div class="yt-actions">
               <span class="yt-pill">👍 12K</span>
               <span class="yt-pill">↗ Share</span>
-              ${actionExtra}
+              <span class="yt-pill">⋯</span>
             </div>
           </div>
           <div class="yt-desc">
@@ -62,24 +92,8 @@
     </div>
   `;
 
-  const splitBtn = ({ cls = '', label = '⬇ Ear', arrow = '▾', progress = false }) => {
-    if (progress) {
-      return `
-        <div class="ear-split progress ${cls}">
-          <div class="fill"></div>
-          <span class="ear-split-main">⏳ 64% · 5.2 MB/s</span>
-          <span class="ear-split-arrow">▾</span>
-        </div>`;
-    }
-    return `
-      <div class="ear-split ${cls}">
-        <span class="ear-split-main">${label}</span>
-        <span class="ear-split-arrow">${arrow}</span>
-      </div>`;
-  };
-
-  const popoverOptions = (posCls) => `
-    <div class="ear-pop ${posCls}">
+  const popoverOptions = () => `
+    <div class="ear-pop pop-up-ctrl">
       <div class="pop-head">
         <div class="pop-head-l">
           <span>YouTube 当前页</span>
@@ -119,8 +133,8 @@
     </div>
   `;
 
-  const popoverProgress = (posCls) => `
-    <div class="ear-pop ${posCls}">
+  const popoverProgress = () => `
+    <div class="ear-pop pop-toolbar">
       <div class="pop-head">
         <div class="pop-head-l">
           <span>正在调用 ear download</span>
@@ -140,8 +154,8 @@
     </div>
   `;
 
-  const popoverSetup = (posCls) => `
-    <div class="ear-pop ${posCls}">
+  const popoverSetup = () => `
+    <div class="ear-pop pop-up-ctrl">
       <div class="pop-head">
         <div class="pop-head-l"><span>Ear Native Host 未注册</span></div>
         <span class="badge-cli warn">● 未连接 CLI</span>
@@ -166,17 +180,17 @@
       no: '01',
       title: 'YouTube 高亮就绪',
       notes: [
-        '识别 YouTube 视频页，工具栏图标自动亮品牌蓝 + 绿点',
-        '页面内展示 Split Button：左侧默认模式一键快下，右侧 ▾ 展开弹窗',
+        '识别 YouTube 视频页，浏览器工具栏图标自动亮品牌蓝 + 绿点',
+        '悬停视频出现底部控制栏时，全屏按钮（⛶）最右侧展示 26px 品牌蓝 Split Pill',
       ],
     },
     {
       id: 'popover',
       no: '02',
-      title: '展开弹窗 · 画质与字幕',
+      title: '向上展开弹窗 · 选画质与字幕',
       notes: [
-        '复刻桌面端 ClipboardCard：ear parse 解析画质与人工/CC字幕',
-        '勾选「记住为默认快下模式」供后续左侧一键直下复用',
+        '点击右侧 ▴ 箭头从按钮正上方「向上展开」弹窗（右对齐播放器边缘）',
+        '展开时锁定底部控制栏不自动隐藏；标准 / 剧场 / 全屏模式均不裁切',
       ],
     },
     {
@@ -184,8 +198,8 @@
       no: '03',
       title: '快下进度 & 自动入库',
       notes: [
-        '点击左侧按钮立即触发 ear download，按钮内联显示进度与速度',
-        '下载完成自动写入 Ear 桌面端本地库（mp4/m4a + captions.json）',
+        '点击左侧「⬇ Ear」立即按默认模式触发 ear download，胶囊内联显示进度',
+        '移开鼠标控制栏按 YouTube 习惯自动隐藏，进度同步在工具栏角标与弹窗',
       ],
     },
     {
@@ -193,125 +207,50 @@
       no: '04',
       title: '未连接 CLI 引导',
       notes: [
-        '首次使用未注册 Native Messaging Host 时的兜底提示',
-        '单条命令 ear extension install 一键注册 Chrome/Edge/Firefox',
+        '未注册 Native Messaging Host 时，按钮变琥珀色提示',
+        '点击向上展开一键配置命令 ear extension install 与重新检测',
       ],
     },
   ];
 
   window.VARIANTS = [
     {
-      name: 'A · 标题操作栏融入',
-      concept: '将 Split Pill 直接注入 YouTube 标题下方的原生操作栏（点赞 / 分享旁），零遮挡视频画面。',
+      name: '最终方案 · 播放器控制栏最右侧 Split Pill',
+      concept: '注入 YouTube 底部控制栏（.ytp-right-controls）全屏按钮最右侧，26px 品牌蓝高亮胶囊，弹窗向上展开。',
       traits: [
-        '最符合 YouTube 原生视觉秩序，不挡字幕与画面',
-        '弹窗紧贴按钮下方展开，视线路径短',
-        '需适配 YouTube 操作栏 DOM（可用 MutationObserver 兜底）',
+        '紧贴全屏按钮（⛶）最右侧：与 YouTube 控制栏同显同隐，常态零遮挡画面',
+        '左侧一键默认模式快下，右侧 ▴ 向上展开 ClipboardCard 风格画质/字幕弹窗',
+        '弹窗展开时锁定控制栏常驻；下载中鼠标移开自然隐藏，进度同步工具栏角标',
+        '标准 / 剧场 / 全屏三种视图 100% 统一位置与体验',
       ],
       screens: {
         idle: () => browserFrame({
-          actionExtra: splitBtn({}),
+          ctrlSplit: splitCtrl({}),
           pageOverlay: `
-            <div class="anno" style="top:10px;right:12px"><b>1</b>工具栏高亮（YouTube 命中）</div>
-            <div class="anno" style="top:450px;left:340px"><b>2</b>左侧默认快下 · 右侧 ▾ 选画质/字幕</div>
+            <div class="anno" style="top:10px;right:12px"><b>1</b>工具栏图标高亮（YouTube 命中）</div>
+            <div class="anno" style="top:284px;right:226px"><b>2</b>全屏 ⛶ 最右侧 · 左侧默认快下 / 右侧 ▴ 展开弹窗</div>
           `,
         }),
         popover: () => browserFrame({
-          extraClass: 'row-pop-fit',
-          actionExtra: splitBtn({ cls: 'open', arrow: '▴' }),
+          ctrlSplit: splitCtrl({ cls: 'open', arrow: '▾' }),
+          playerPopover: popoverOptions(),
           pageOverlay: `
-            ${popoverOptions('pop-action-bar')}
-            <div class="anno" style="top:228px;left:18px"><b>1</b>紧贴操作栏向下展开</div>
+            <div class="anno" style="top:20px;left:24px"><b>1</b>弹窗从按钮正上方「向上展开」并锁定控制栏不隐藏</div>
           `,
         }),
         downloading: () => browserFrame({
-          actionExtra: splitBtn({ progress: true }),
+          toolbarBadge: '<span class="ext-badge">64%</span>',
+          ctrlSplit: splitCtrl({ progress: true }),
           pageOverlay: `
-            ${popoverProgress('pop-toolbar')}
-            <div class="anno" style="top:452px;left:315px"><b>1</b>按钮内联进度条，不打断看视频</div>
-            <div class="anno" style="top:216px;right:16px"><b>2</b>点工具栏可随时查看详情/入库状态</div>
+            ${popoverProgress()}
+            <div class="anno" style="top:284px;right:226px"><b>1</b>悬停时胶囊内联进度 · 移开鼠标控制栏自然隐藏</div>
+            <div class="anno" style="top:216px;right:14px"><b>2</b>工具栏角标同步进度，点击查看入库详情</div>
           `,
         }),
         setup: () => browserFrame({
           toolbarState: 'active warn',
-          actionExtra: splitBtn({ cls: 'warn', label: '⚠ 连接 Ear', arrow: '▾' }),
-          pageOverlay: popoverSetup('pop-toolbar'),
-        }),
-      },
-    },
-    {
-      name: 'B · 播放器右上角浮层',
-      concept: '在视频播放器右上角悬浮毛玻璃 Split Pill，视频一加载即刻可见，标准/剧场/Shorts 通用。',
-      traits: [
-        '打开视频第一眼就能看到，无需向下找操作栏',
-        '毛玻璃 + 品牌蓝微光，悬浮时高亮、播放时可自动降透明度',
-        '弹窗紧贴播放器右上角展开，不挤压下方页面布局',
-      ],
-      screens: {
-        idle: () => browserFrame({
-          playerOverlay: `<div class="anchor-player-tr">${splitBtn({ cls: 'glass' })}</div>`,
-          pageOverlay: `
-            <div class="anno" style="top:54px;left:300px"><b>1</b>播放器右上角毛玻璃高亮，全模式统一</div>
-            <div class="anno" style="top:10px;right:12px"><b>2</b>工具栏图标同步亮起</div>
-          `,
-        }),
-        popover: () => browserFrame({
-          playerOverlay: `<div class="anchor-player-tr">${splitBtn({ cls: 'glass open', arrow: '▴' })}</div>`,
-          pageOverlay: `
-            ${popoverOptions('pop-player-tr')}
-            <div class="anno" style="bottom:16px;right:16px"><b>1</b>从播放器浮层直接展开，不遮挡操作区</div>
-          `,
-        }),
-        downloading: () => browserFrame({
-          playerOverlay: `<div class="anchor-player-tr">${splitBtn({ progress: true })}</div>`,
-          pageOverlay: `
-            ${popoverProgress('pop-player-tr')}
-            <div class="anno" style="top:234px;left:244px"><b>1</b>边看边下，完成后变绿「✓ 已入库」</div>
-          `,
-        }),
-        setup: () => browserFrame({
-          toolbarState: 'active warn',
-          playerOverlay: `<div class="anchor-player-tr">${splitBtn({ cls: 'warn', label: '⚠ 连接 Ear', arrow: '▾' })}</div>`,
-          pageOverlay: popoverSetup('pop-player-tr'),
-        }),
-      },
-    },
-    {
-      name: 'C · 极简悬浮胶囊 + 工具栏',
-      concept: '不侵入 YouTube 内部 DOM，在页面右下角固定 Ear 悬浮胶囊，同时支持浏览器工具栏弹窗。',
-      traits: [
-        '抗 YouTube 改版能力最强（零依赖内部按钮 DOM 结构）',
-        '滚动看评论区时按钮依然触手可及，点击 ▾ 向上展开弹窗',
-        '支持在设置中一键隐藏页面胶囊，纯靠工具栏图标使用',
-      ],
-      screens: {
-        idle: () => browserFrame({
-          pageOverlay: `
-            <div class="anchor-dock-br">${splitBtn({})}</div>
-            <div class="anno" style="top:10px;right:12px"><b>1</b>工具栏高亮入口（可单独使用）</div>
-            <div class="anno" style="bottom:54px;right:16px"><b>2</b>右下角固定悬浮胶囊，滚评论也能一键下</div>
-          `,
-        }),
-        popover: () => browserFrame({
-          pageOverlay: `
-            ${popoverOptions('pop-dock-br')}
-            <div class="anchor-dock-br">${splitBtn({ cls: 'open', arrow: '▴' })}</div>
-            <div class="anno" style="bottom:336px;right:16px"><b>1</b>向上展开弹窗，完全不挡左侧视频</div>
-          `,
-        }),
-        downloading: () => browserFrame({
-          pageOverlay: `
-            ${popoverProgress('pop-dock-br')}
-            <div class="anchor-dock-br">${splitBtn({ progress: true })}</div>
-            <div class="anno" style="bottom:230px;right:16px"><b>1</b>胶囊内联进度 + 悬浮卡片双态反馈</div>
-          `,
-        }),
-        setup: () => browserFrame({
-          toolbarState: 'active warn',
-          pageOverlay: `
-            ${popoverSetup('pop-dock-br')}
-            <div class="anchor-dock-br">${splitBtn({ cls: 'warn', label: '⚠ 连接 Ear', arrow: '▾' })}</div>
-          `,
+          ctrlSplit: splitCtrl({ cls: 'warn open', label: '⚠ 连接 Ear', arrow: '▾' }),
+          playerPopover: popoverSetup(),
         }),
       },
     },
