@@ -38,7 +38,11 @@ body {
   color: var(--fg);
   font-family: var(--sans);
   height: 100vh;
+  height: 100dvh;
   overflow: hidden;
+  overscroll-behavior: none;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -49,6 +53,9 @@ body {
   left: 50%;
   transform: translateX(-50%);
   z-index: 20;
+  /* left:50% alone would shrink-wrap to half the viewport and wrap the content. */
+  width: max-content;
+  max-width: calc(100vw - 24px);
   background: color-mix(in srgb, var(--bg) 90%, transparent);
   border: 1px solid var(--line-strong);
   border-radius: 12px;
@@ -62,6 +69,9 @@ body {
   font-weight: 600;
   padding: 8px 16px;
   pointer-events: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .board-title span {
@@ -71,7 +81,7 @@ body {
 }
 
 .toolbar {
-  bottom: 18px;
+  bottom: calc(18px + env(safe-area-inset-bottom));
   display: flex;
   align-items: center;
   gap: 2px;
@@ -130,10 +140,13 @@ body {
 .help {
   position: fixed;
   left: 50%;
-  bottom: 64px;
+  bottom: calc(64px + env(safe-area-inset-bottom));
   transform: translateX(-50%);
   z-index: 21;
   width: 300px;
+  max-width: calc(100vw - 24px);
+  max-height: calc(100dvh - 140px);
+  overflow-y: auto;
   padding: 14px 16px;
   border: 1px solid var(--line-strong);
   border-radius: 12px;
@@ -216,11 +229,13 @@ body {
   touch-action: none;
 }
 
-/* Only real text is selectable: column heads, row labels and code blocks.
+/* Only real text is selectable: column heads, row labels, code blocks and annotation notes.
    Prototype frames are pictures; dragging on them pans the canvas. */
 .col-head,
 .row-label,
-.code {
+.code,
+.note,
+.note-pop {
   user-select: text;
   -webkit-user-select: text;
   cursor: text;
@@ -229,7 +244,9 @@ body {
 .col-head ::selection,
 .row-label ::selection,
 .code::selection,
-.code ::selection {
+.code ::selection,
+.note ::selection,
+.note-pop ::selection {
   background: color-mix(in srgb, var(--pri) 35%, transparent);
 }
 
@@ -307,4 +324,129 @@ body {
 
 .row-label strong {
   font-size: 26px;
+}
+
+/* ---------- annotation pins + popup ---------- */
+[data-note] {
+  cursor: pointer;
+  outline: none;
+}
+
+[data-note]:hover,
+[data-note]:focus-visible,
+[data-note].on {
+  box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--pri);
+}
+
+.note-pop {
+  position: fixed;
+  z-index: 30;
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  max-width: 280px;
+  padding: 10px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--bg) 94%, transparent);
+  box-shadow: 0 8px 24px var(--shadow);
+  backdrop-filter: blur(12px);
+  color: var(--fg);
+  font-size: 13px;
+  line-height: 1.45;
+  outline: none;
+}
+
+.note-pop[hidden] {
+  display: none;
+}
+
+.note-pop .note-no {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 9px;
+  background: var(--pri);
+  color: var(--pri-fg);
+  font-size: 11px;
+  font-weight: 600;
+  user-select: none;
+}
+
+/* ---------- touch + small screens ---------- */
+.help .help-touch {
+  display: none;
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .help .help-desk {
+    display: none;
+  }
+
+  .help .help-touch {
+    display: block;
+  }
+
+  .toolbar button {
+    min-width: 40px;
+    height: 40px;
+  }
+
+  .toolbar button.icon {
+    width: 40px;
+  }
+
+  .toolbar {
+    padding: 5px;
+  }
+
+  .note-pop {
+    font-size: 14px;
+  }
+}
+
+@media (max-width: 640px) {
+  .board-title {
+    top: calc(10px + env(safe-area-inset-top));
+    font-size: 12px;
+    padding: 6px 12px;
+  }
+
+  .board-title span {
+    display: none;
+  }
+
+  .toolbar {
+    gap: 0;
+  }
+
+  .toolbar button {
+    padding: 0 8px;
+  }
+
+  .zoom-label {
+    min-width: 42px;
+  }
+
+  .tb-sep {
+    margin: 0 2px;
+  }
+
+  .note-pop {
+    max-width: calc(100vw - 16px);
+  }
+}
+
+@media (max-width: 380px) {
+  .tb-sep {
+    display: none;
+  }
+
+  .zoom-label {
+    min-width: 36px;
+    font-size: 11px;
+  }
 }
