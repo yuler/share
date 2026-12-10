@@ -174,6 +174,13 @@
     </div>
   `;
 
+  // Numbered note list shown under a frame (selectable); pins inside the frame carry the same text in data-note.
+  const withNotes = (frame, notes) => `
+    <div class="frame-col">
+      ${frame}
+      <ol class="note">${notes.map((t, i) => `<li><b>${i + 1}</b>${t}</li>`).join('')}</ol>
+    </div>`
+
   window.ROWS = [
     {
       id: 'idle',
@@ -224,29 +231,29 @@
         '标准 / 剧场 / 全屏三种视图 100% 统一位置与体验',
       ],
       screens: {
-        idle: () => browserFrame({
+        idle: () => withNotes(browserFrame({
           ctrlSplit: splitCtrl({}),
           pageOverlay: `
-            <div class="anno" style="top:10px;right:12px"><b>1</b>工具栏图标高亮（YouTube 命中）</div>
-            <div class="anno" style="top:284px;right:226px"><b>2</b>全屏 ⛶ 最右侧 · 左侧默认快下 / 右侧 ▴ 展开弹窗</div>
+            <div class="anno" style="top:10px;right:12px" data-note="工具栏图标高亮（YouTube 命中）"><b>1</b></div>
+            <div class="anno" style="top:284px;right:226px" data-note="全屏 ⛶ 最右侧 · 左侧默认快下 / 右侧 ▴ 展开弹窗"><b>2</b></div>
           `,
-        }),
-        popover: () => browserFrame({
+        }), ['工具栏图标高亮（YouTube 命中）', '全屏 ⛶ 最右侧 · 左侧默认快下 / 右侧 ▴ 展开弹窗']),
+        popover: () => withNotes(browserFrame({
           ctrlSplit: splitCtrl({ cls: 'open', arrow: '▾' }),
           playerPopover: popoverOptions(),
           pageOverlay: `
-            <div class="anno" style="top:20px;left:24px"><b>1</b>弹窗从按钮正上方「向上展开」并锁定控制栏不隐藏</div>
+            <div class="anno" style="top:20px;left:24px" data-note="弹窗从按钮正上方「向上展开」并锁定控制栏不隐藏"><b>1</b></div>
           `,
-        }),
-        downloading: () => browserFrame({
+        }), ['弹窗从按钮正上方「向上展开」并锁定控制栏不隐藏']),
+        downloading: () => withNotes(browserFrame({
           toolbarBadge: '<span class="ext-badge">64%</span>',
           ctrlSplit: splitCtrl({ progress: true }),
           pageOverlay: `
             ${popoverProgress()}
-            <div class="anno" style="top:284px;right:226px"><b>1</b>悬停时胶囊内联进度 · 移开鼠标控制栏自然隐藏</div>
-            <div class="anno" style="top:216px;right:14px"><b>2</b>工具栏角标同步进度，点击查看入库详情</div>
+            <div class="anno" style="top:284px;right:226px" data-note="悬停时胶囊内联进度 · 移开鼠标控制栏自然隐藏"><b>1</b></div>
+            <div class="anno" style="top:216px;right:14px" data-note="工具栏角标同步进度，点击查看入库详情"><b>2</b></div>
           `,
-        }),
+        }), ['悬停时胶囊内联进度 · 移开鼠标控制栏自然隐藏', '工具栏角标同步进度，点击查看入库详情']),
         setup: () => browserFrame({
           toolbarState: 'active warn',
           ctrlSplit: splitCtrl({ cls: 'warn open', label: '⚠ 连接 Ear', arrow: '▾' }),

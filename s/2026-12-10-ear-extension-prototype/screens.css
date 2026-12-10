@@ -523,23 +523,47 @@ body.light {
   position: absolute;
   z-index: 18;
   display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 3px 8px 3px 4px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--bg) 92%, transparent);
-  border: 1px solid var(--pri);
-  color: var(--fg);
-  font-size: 10.5px;
-  font-weight: 500;
-  box-shadow: 0 4px 14px var(--shadow);
-  backdrop-filter: blur(8px);
-  white-space: nowrap;
+  padding: 0;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--bg), 0 4px 14px var(--shadow);
+}
+
+.frame-col {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 860px;
+}
+
+.frame-col .note {
+  list-style: none;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--dim);
+}
+
+.frame-col .note li {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+}
+
+.frame-col .note b {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--pri);
+  color: #fff;
+  font-size: 10px;
+  display: inline-grid;
+  place-items: center;
+  transform: translateY(-1px);
 }
 
 .anno b {
-  width: 16px;
-  height: 16px;
+  width: 20px;
+  height: 20px;
   border-radius: 50%;
   background: var(--pri);
   color: #fff;
