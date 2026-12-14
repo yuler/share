@@ -10,6 +10,7 @@
  */
 (() => {
   const HLJS = "https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.11.1/highlight.min.js";
+  const HLJS_SRI = "sha384-RH2xi4eIQ/gjtbs9fUXM68sLSi99C7ZWBRX1vDrVv6GQXRibxXLbwO2NGZB74MbU";
   const THEME_KEY = "share-color-scheme";
   const MASTER_SALT_PREFIX = "gh-share-master-v1:";
   const MASTER_ITERATIONS = 600000;
@@ -22,9 +23,11 @@
       btn.className = "copy-btn";
       btn.textContent = "Copy";
       btn.addEventListener("click", async () => {
-        const code = pre.querySelector("code") || pre;
+        const target = pre.querySelector("code") || pre;
+        const clone = target.cloneNode(true);
+        clone.querySelectorAll(".copy-btn").forEach((el) => el.remove());
         try {
-          await navigator.clipboard.writeText(code.innerText.replace(/\n$/, ""));
+          await navigator.clipboard.writeText((clone.textContent || "").replace(/\n$/, ""));
           btn.textContent = "Copied";
         } catch {
           btn.textContent = "Failed";
@@ -46,6 +49,8 @@
     }
     const s = document.createElement("script");
     s.src = HLJS;
+    s.integrity = HLJS_SRI;
+    s.crossOrigin = "anonymous";
     s.onload = () => blocks.forEach((el) => window.hljs.highlightElement(el));
     document.head.appendChild(s);
   }
@@ -162,6 +167,34 @@
     return null;
   }
 
+  function sessionKeyName() {
+    return "gh-share-dek:" + window.location.pathname;
+  }
+
+  function getSessionKey() {
+    try {
+      return sessionStorage.getItem(sessionKeyName());
+    } catch {
+      return null;
+    }
+  }
+
+  function setSessionKey(b64url) {
+    try {
+      sessionStorage.setItem(sessionKeyName(), b64url);
+    } catch {
+      // Ignore storage quota or private browsing errors
+    }
+  }
+
+  function clearSessionKey() {
+    try {
+      sessionStorage.removeItem(sessionKeyName());
+    } catch {
+      // Ignore storage errors
+    }
+  }
+
   async function hydrateEncryptedMedia(dekKey) {
     const nodes = document.querySelectorAll("[data-enc-src]");
     for (const el of nodes) {
@@ -189,13 +222,66 @@
     return bytesToB64(bytes).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
   }
 
+  function parseDecryptedPayload(text) {
+    const trimmed = text.trim();
+    if (trimmed.startsWith("{")) {
+      try {
+        const parsed = JSON.parse(trimmed);
+        if (parsed && typeof parsed === "object" && typeof parsed.body === "string") {
+          return parsed;
+        }
+      } catch {
+        // Legacy raw HTML payload
+      }
+    }
+    return { body: text };
+  }
+
+  function applyDecryptedMetadata(payload) {
+    if (typeof payload.title === "string" && payload.title) {
+      document.title = payload.title;
+      const h1 = document.querySelector("header.meta h1");
+      if (h1) h1.textContent = payload.title;
+    }
+
+    const header = document.querySelector("header.meta");
+    if (!header) return;
+
+    if (Array.isArray(payload.tags) && payload.tags.length > 0) {
+      const metaRow = header.querySelector("p:not(.lede)");
+      if (metaRow) {
+        for (const tag of payload.tags) {
+          if (typeof tag !== "string" || !tag) continue;
+          metaRow.appendChild(document.createTextNode(" "));
+          const span = document.createElement("span");
+          span.className = "tag";
+          span.textContent = tag;
+          metaRow.appendChild(span);
+        }
+      }
+    }
+
+    if (typeof payload.lede === "string" && payload.lede) {
+      let lede = header.querySelector("p.lede");
+      if (!lede) {
+        lede = document.createElement("p");
+        lede.className = "lede";
+        header.appendChild(lede);
+      }
+      lede.textContent = payload.lede;
+    }
+  }
+
   async function renderDecryptedBody(container, env, dekBytes) {
     const dekKey = await importAesKey(dekBytes);
     const plainBuf = await aesGcmDecrypt(dekKey, b64ToBytes(env.iv), b64ToBytes(env.ct));
-    const html = new TextDecoder().decode(plainBuf);
+    const decoded = new TextDecoder().decode(plainBuf);
+    const payload = parseDecryptedPayload(decoded);
+
+    applyDecryptedMetadata(payload);
 
     const tpl = document.createElement("template");
-    tpl.innerHTML = html;
+    tpl.innerHTML = payload.body;
     // Scripts inserted via innerHTML are inert; re-create them so they run in order.
     tpl.content.querySelectorAll("script").forEach((old) => {
       const s = document.createElement("script");
@@ -207,7 +293,7 @@
     container.replaceWith(tpl.content);
 
     if (getFragmentKey() === null) {
-      history.replaceState(null, "", "#k=" + bytesToB64Url(dekBytes));
+      setSessionKey(bytesToB64Url(dekBytes));
     }
 
     await hydrateEncryptedMedia(dekKey);
@@ -325,6 +411,16 @@
       } catch {
         renderUnlockForm(container, env, true);
         return;
+      }
+    }
+
+    const sessionKey = getSessionKey();
+    if (sessionKey) {
+      try {
+        await renderDecryptedBody(container, env, b64UrlToBytes(sessionKey));
+        return;
+      } catch {
+        clearSessionKey();
       }
     }
     renderUnlockForm(container, env, false);
